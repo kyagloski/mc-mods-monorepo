@@ -45,5 +45,7 @@
   "musicphysics.configuration.slowdown": "Slowdown",
   "musicphysics.configuration.slowdown.tooltip": "How much slower and lower the music plays at full corruption. 0.06 = 6% (about a semitone).",
   "musicphysics.configuration.effectsOnlyInCaves": "Effects Only In Caves",
-  "musicphysics.configuration.effectsOnlyInCaves.tooltip": "Distance, Reverb Amount and Minimum Reverb only apply in caves and fade in/out smoothly. On the surface music sounds normal."
+  "musicphysics.configuration.effectsOnlyInCaves.tooltip": "Distance, Reverb Amount and Minimum Reverb only apply in caves and fade in/out smoothly. On the surface music sounds normal.",
+  "musicphysics.configuration.detuneBelowY": "Detune Below Y Level",
+  "musicphysics.configuration.detuneBelowY.tooltip": "Detune / warble only below this Y level. Starts fading in here, full 16 blocks lower. Combines with Only In Caves. 320 = no height limit."
 }

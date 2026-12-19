@@ -31,6 +31,7 @@ public final class MusicPhysics {
     public static final ModConfigSpec.DoubleValue WOBBLE_SPEED;
     public static final ModConfigSpec.BooleanValue ONLY_IN_CAVES;
     public static final ModConfigSpec.DoubleValue CAVE_THRESHOLD;
+    public static final ModConfigSpec.IntValue DETUNE_BELOW_Y;
 
     public static final ModConfigSpec.BooleanValue CORRUPT_ENABLED;
     public static final ModConfigSpec.IntValue CORRUPT_BELOW_Y;
@@ -80,6 +81,9 @@ public final class MusicPhysics {
         CAVE_THRESHOLD = b.comment("How much measured reverb counts as 'in a cave' (used by 'onlyInCaves' and 'effectsOnlyInCaves').",
                         "Lower = triggers in smaller/less enclosed spaces")
                 .defineInRange("caveReverbThreshold", 0.25, 0.0, 1.0);
+        DETUNE_BELOW_Y = b.comment("Detune / warble only below this Y level: starts fading in here and is full 16 blocks lower.",
+                        "Works together with 'onlyInCaves' (both must apply). 320 = no height limit")
+                .defineInRange("detuneBelowY", 60, -64, 320);
         DETUNE_CHANCE = b.comment("Chance (0-1) that a song plays detuned. Pitch and speed change together, like a tape or record",
                         "0 = never, 1 = every song")
                 .defineInRange("detuneChance", 0.6, 0.0, 1.0);

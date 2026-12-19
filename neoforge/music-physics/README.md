@@ -22,6 +22,7 @@ Sound Physics Remastered deliberately skips background music because music has n
 |---|---|---|
 | Only In Caves | on | Only detune while Sound Physics measures cave-like reverb (fades in/out) |
 | Cave Reverb Threshold | 0.25 | How enclosed a space must be to count as a cave (shared by both "only in caves" options) |
+| Detune Below Y Level | 60 | Detune only below this height: fades in here, full 16 blocks lower. Combines with Only In Caves. `320` = no height limit |
 | Detune Chance | 0.6 | Chance a song is detuned |
 | Detune Amount | 0.1 | Max pitch/speed change (0.1 = 10 %) |
 | Detune Direction | `SLOWER` | `SLOWER`, `FASTER`, `BOTH` |

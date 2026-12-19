@@ -55,6 +55,8 @@ public final class MusicUpdater {
     private static volatile float rawReverb;
     /** Smoothed 0..1 "how cave-like" the surroundings are (from Sound Physics' measured reverb). Main thread writes. */
     private static volatile float caveness;
+    /** Smoothed 0..1 "below the detune Y level" factor, main thread. */
+    private static float heightFactor;
 
     // ---- detune / warble (main thread) ----
     private static final java.util.Map<SoundInstance, float[]> PITCH_STATE = new java.util.WeakHashMap<>();
@@ -86,6 +88,14 @@ public final class MusicUpdater {
             cv += Math.max(-0.02f, Math.min(0.02f, target - cv));
             caveness = cv;
             float caveFactor = MusicPhysics.ONLY_IN_CAVES.get() ? cv : 1f;
+            int belowY = MusicPhysics.DETUNE_BELOW_Y.get();
+            if (belowY < 320) {
+                float hTarget = mc.player != null ? clamp((float) ((belowY - mc.player.getY()) / 16.0)) : 0f;
+                heightFactor += Math.max(-0.02f, Math.min(0.02f, hTarget - heightFactor));
+            } else {
+                heightFactor = 1f;
+            }
+            caveFactor *= heightFactor;
             for (var e : new ArrayList<>(map.entrySet())) {
                 SoundInstance inst = e.getKey();
                 if (inst.getSource() != SoundSource.MUSIC || !inst.isRelative()) continue;
