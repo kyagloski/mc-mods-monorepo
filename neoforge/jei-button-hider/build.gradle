@@ -1,0 +1,6 @@
+version = '1.1.0'
+base.archivesName = 'jeibuttonhider-neoforge-1.21.1'
+
+dependencies {
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge:19.76.1.481'
+}

@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.chaos.jeibuttonhider.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["IconButtonMixin", "ButtonInputHandlerMixin", "OverlayLayoutMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,27 @@
+// Patched build of Stack to Nearby Chests 0.5.10 (NeoForge 1.21.1, LGPL-3.0) by xiaocihua.
+// The upstream jar is downloaded from Modrinth; the two classes in src/ are compiled against it
+// and replace / extend the originals in the output jar.
+version = '0.5.10-backpacks-v5'
+base.archivesName = 'stack-to-nearby-chests-neoforge-mc1.21.1'
+
+def upstream = 'maven.modrinth:KdaRmz70:bqxI4v8L'   // stack-to-nearby-chests-neoforge-mc1.21.1-0.5.10.jar
+
+configurations {
+    upstreamJar { transitive = false }
+}
+
+dependencies {
+    compileOnly upstream
+    upstreamJar upstream
+    compileOnly 'maven.modrinth:nmoqTijg:URsV4WGl'   // Sophisticated Core 1.21.1-1.5.42.2496
+    compileOnly 'maven.modrinth:TyCTlI4b:8YikAvYD'   // Sophisticated Backpacks 1.21.1-3.26.23.2263
+}
+
+tasks.named('jar', Jar) {
+    // our compiled classes are added first, so EXCLUDE keeps them over the upstream copies
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ zipTree(configurations.upstreamJar.singleFile) }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+    manifest.from({ zipTree(configurations.upstreamJar.singleFile).matching { include 'META-INF/MANIFEST.MF' }.singleFile })
+}

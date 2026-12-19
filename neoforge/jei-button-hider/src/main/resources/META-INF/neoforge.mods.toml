@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/kyagloski/mc-mods-monorepo/issues"
+
+[[mods]]
+modId = "jeibuttonhider"
+version = "1.1.0"
+authors = "kyagloski"
+displayURL = "https://github.com/kyagloski/mc-mods-monorepo"
+displayName = "JEI Button Hider"
+description = "Hides JEI's config, bookmark and history buttons while the JEI overlay is toggled off (or always)."
+
+[[mixins]]
+config = "jeibuttonhider.mixins.json"
+
+[[dependencies.jeibuttonhider]]
+modId = "jei"
+type = "required"
+versionRange = "[19,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.jeibuttonhider]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"

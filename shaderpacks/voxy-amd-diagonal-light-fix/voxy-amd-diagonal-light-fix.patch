@@ -1,0 +1,83 @@
+diff --git a/shaders/lib/lighting/coloredBlocklight.glsl b/shaders/lib/lighting/coloredBlocklight.glsl
+--- a/shaders/lib/lighting/coloredBlocklight.glsl
++++ b/shaders/lib/lighting/coloredBlocklight.glsl
+@@ -80,5 +80,5 @@ vec3 ApplyMultiColoredBlocklight(vec3 blocklightCol, vec3 screenPos, vec3 player
+     // coloredLightNormalized = vec3(2,0,0);
+ 
+ 
+-    return mix(blocklightCol, coloredLightNormalized, coloredLightMix * clamp01(MCBL_INFLUENCE) * (1.0 - float(isnan(coloredLightNormalized))) * max(sign(lmCoord), 0.0));
++    return mix(blocklightCol, coloredLightNormalized, coloredLightMix * clamp01(MCBL_INFLUENCE) * (1.0 - float(isnan(coloredLightNormalized))) * smoothstep(0.0, 0.07, lmCoord)); // PATCHED: was max(sign(lmCoord), 0.0) - a hard on/off cutoff that split block faces along the triangle diagonal
+ }
+diff --git a/shaders/lib/lighting/mainLighting.glsl b/shaders/lib/lighting/mainLighting.glsl
+--- a/shaders/lib/lighting/mainLighting.glsl
++++ b/shaders/lib/lighting/mainLighting.glsl
+@@ -78,7 +78,7 @@
+     #include "/lib/shaderSettings/photonics.glsl"
+ #endif
+ 
+-#if defined DIRECTIONAL_LIGHTMAP_NORMALS && (defined GBUFFERS_TERRAIN || defined GBUFFERS_WATER || defined GBUFFERS_BLOCK)
++#if defined DIRECTIONAL_LIGHTMAP_NORMALS && (defined GBUFFERS_TERRAIN || defined GBUFFERS_WATER || defined GBUFFERS_BLOCK) && !defined VOXY_PATCH // Voxy AMD fix
+     #define DIRECTIONAL_BLOCKLIGHT_NORMALS
+ 
+     // Dot of the surface normal with the direction a light value grows towards, from its screen space gradient
+@@ -359,7 +359,7 @@ void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 vi
+                             } else {
+                                 float centerFactor = max(glColor.a, lightmapYM);
+ 
+-                                #if defined PERPENDICULAR_TWEAKS && SHADOW_QUALITY >= 2 && !defined DIMENSION_SPACE_AIRLESS
++                                #if defined PERPENDICULAR_TWEAKS && SHADOW_QUALITY >= 2 && !defined DIMENSION_SPACE_AIRLESS && !defined VOXY_PATCH // Voxy AMD fix
+                                     // Fake Variable Penumbra Shadows
+                                     // Making centerFactor also work in daylight if AO gradient is facing towards sun
+                                     if (geoNdotU > 0.99) {
+diff --git a/shaders/program/voxy_opaque.glsl b/shaders/program/voxy_opaque.glsl
+--- a/shaders/program/voxy_opaque.glsl
++++ b/shaders/program/voxy_opaque.glsl
+@@ -212,6 +212,7 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
+ 
+     emission *= EMISSION_MULTIPLIER;
+ 
++    vec4 voxyFixAlbedo = color; // Voxy AMD fix
+     DoLighting(color, shadowMult, playerPos, viewPos, lViewPos, geoNormal, normalM, dither,
+                worldGeoNormal, lmCoordM, noSmoothLighting, noDirectionalShading, noVanillaAO,
+                centerShadowBias, subsurfaceMode, smoothnessG, highlightMult, emission, purkinjeOverwrite, isLightSource,
+@@ -238,6 +239,14 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
+     #endif
+ 
+     // Writing to: 0,6,9 (defined in voxy.json)
++    // Voxy AMD fix: replace NaN/Inf output with plain lit albedo instead of black
++    if (any(isnan(color)) || any(isinf(color))) {
++        color = vec4(voxyFixAlbedo.rgb * (0.15 + 0.85 * max(lmCoord.x, lmCoord.y * sunVisibility)), voxyFixAlbedo.a);
++    }
++    if (any(isnan(vec4(smoothnessD, materialMask, skyLightFactor, emission))) || isnan(purkinjeOverwrite)) {
++        smoothnessD = 0.0; materialMask = 0.0; skyLightFactor = lmCoord.y; emission = 0.0; purkinjeOverwrite = 0.0;
++    }
++
+     gbufferData0 = color;
+     gbufferData6 = vec4(smoothnessD, materialMask, skyLightFactor, lmCoord.x + clamp01(purkinjeOverwrite) + clamp01(emission));
+     #ifdef SS_BLOCKLIGHT
+diff --git a/shaders/program/voxy_translucent.glsl b/shaders/program/voxy_translucent.glsl
+--- a/shaders/program/voxy_translucent.glsl
++++ b/shaders/program/voxy_translucent.glsl
+@@ -220,6 +220,7 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
+ 
+     emission *= EMISSION_MULTIPLIER;
+ 
++    vec4 voxyFixAlbedo = color; // Voxy AMD fix
+     DoLighting(color, shadowMult, playerPos, viewPos, lViewPos, geoNormal, normalM, dither,
+                worldGeoNormal, lmCoordM, noSmoothLighting, noDirectionalShading, false,
+                false, subsurfaceMode, smoothnessG, highlightMult, emission, purkinjeOverwrite, isLightSource,
+@@ -257,6 +258,14 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
+     ////
+ 
+     // Writing to: 0,6,9 (defined in voxy.json)
++    // Voxy AMD fix: replace NaN/Inf output with plain lit albedo instead of black
++    if (any(isnan(color)) || any(isinf(color))) {
++        color = vec4(voxyFixAlbedo.rgb * (0.15 + 0.85 * max(lmCoord.x, lmCoord.y * sunVisibility)), voxyFixAlbedo.a);
++    }
++    if (isnan(materialMask) || isnan(emission) || isnan(purkinjeOverwrite)) {
++        materialMask = 0.0; emission = 0.0; purkinjeOverwrite = 0.0;
++    }
++
+     gbufferData0 = color;
+     gbufferData6 = vec4(1.0, materialMask, 0.0, lmCoord.x + clamp01(purkinjeOverwrite) + clamp01(emission));
+     #ifdef SS_BLOCKLIGHT

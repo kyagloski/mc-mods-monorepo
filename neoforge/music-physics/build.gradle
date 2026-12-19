@@ -1,0 +1,7 @@
+version = '1.4.1'
+base.archivesName = 'musicphysics-neoforge-1.21.1'
+
+dependencies {
+    // Sound Physics Remastered neoforge-1.21.1-1.5.2
+    compileOnly 'maven.modrinth:qyVF9oeo:85fA7L1W'
+}

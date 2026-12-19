@@ -1,0 +1,5 @@
+{
+  "jeibuttonhider.configuration.title": "JEI Button Hider",
+  "jeibuttonhider.configuration.hideButtons": "Hide JEI buttons",
+  "jeibuttonhider.configuration.hideButtons.tooltip": "WHEN_OVERLAY_HIDDEN: hidden while JEI is toggled off. ALWAYS: never shown, search bar fills the inventory width. NEVER: normal."
+}

@@ -1,0 +1,40 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+}
+
+// Shared setup for every NeoForge mod under neoforge/
+subprojects { p ->
+    if (p.parent?.name != 'neoforge') return
+
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.blamejared.com' }           // JEI
+        maven { url = 'https://maven.isxander.dev/releases' }    // YACL
+        exclusiveContent {                                       // Modrinth Maven (other mods' jars)
+            forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+
+    neoForge {
+        version = rootProject.neo_version
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+
+    // Built jars are also copied to <repo>/build/libs for convenience
+    tasks.named('jar') { finalizedBy rootProject.tasks.named('collectJars') }
+}
+
+tasks.register('collectJars', Copy) {
+    from(subprojects.findAll { it.parent?.name == 'neoforge' }.collect { it.layout.buildDirectory.dir('libs') })
+    into layout.buildDirectory.dir('libs')
+}

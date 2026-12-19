@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/kyagloski/mc-mods-monorepo/issues"
+
+[[mods]]
+modId = "sbsoundscompat"
+version = "1.0.0"
+authors = "kyagloski"
+displayURL = "https://github.com/kyagloski/mc-mods-monorepo"
+displayName = "Sophisticated Backpacks x Sounds Compat"
+description = "Plays the Sounds mod's item click / shift-click / swap / drag sounds inside Sophisticated Backpacks (and other Sophisticated Core) screens."
+
+[[mixins]]
+config = "sbsoundscompat.mixins.json"
+
+[[dependencies.sbsoundscompat]]
+modId = "sounds"
+type = "required"
+versionRange = "[2,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.sbsoundscompat]]
+modId = "sophisticatedcore"
+type = "required"
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.sbsoundscompat]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"

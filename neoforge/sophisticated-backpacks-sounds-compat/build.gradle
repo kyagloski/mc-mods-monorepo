@@ -1,0 +1,8 @@
+version = '1.0.0'
+base.archivesName = 'sbsoundscompat-neoforge-1.21.1'
+
+dependencies {
+    compileOnly 'maven.modrinth:ZouiUX7t:kti7i9SG'   // Sounds 2.4.22+lts+1.21.1-neoforge
+    compileOnly 'maven.modrinth:1eAoo2KR:7TVdVtxF'   // YACL 3.8.2+1.21.1-neoforge (Sounds' config API)
+    compileOnly 'maven.modrinth:nmoqTijg:URsV4WGl'   // Sophisticated Core 1.21.1-1.5.42.2496
+}
