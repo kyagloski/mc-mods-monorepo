@@ -1,0 +1,35 @@
+# Unofficial NeoForge 1.21.1 port of From The Fog 1.9.4 by Lunar Eclipse Studios (CC BY-NC-SA 4.0).
+# Changes from the official 1.21-1.21.1 jar: this file, and the com.chaos.ftfport classes
+# (Mods-list Config button + config menu usable in singleplayer without cheats).
+# The data pack and resource pack content is unchanged.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC BY-NC-SA 4.0"
+issueTrackerURL = "https://github.com/kyagloski/mc-mods-monorepo/issues"
+showAsResourcePack = false
+
+[[mods]]
+modId = "watching"
+version = "1.9.4-neoforge.2"
+displayName = "From The Fog"
+credits = "§8Created by §5☆Lunar Eclipse Studios☆§8 · unofficial NeoForge 1.21.1 port"
+displayURL = "https://lunareclipse.studio"
+logoFile = "banner.png"
+authors = "§5☆Lunar Eclipse Studios☆,Bret06"
+description = '''Enter a world of fear and mystery with From The Fog, a Minecraft mod that brings the legendary Herobrine to life in a spooky and immersive way true to the legend.
+
+Unofficial NeoForge 1.21.1 port of the official 1.21-1.21.1 release (v1.9.4). Press Config while in a world to open the settings menu. Not supported by Lunar Eclipse Studios.'''
+
+[[dependencies.watching]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21,1.21.1]"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.watching]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.0,21.2)"
+    ordering = "NONE"
+    side = "BOTH"

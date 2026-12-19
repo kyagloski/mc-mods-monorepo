@@ -1,0 +1,21 @@
+// Unofficial NeoForge 1.21.1 port of From The Fog 1.9.4 by Lunar Eclipse Studios (CC BY-NC-SA 4.0).
+// The official 1.21-1.21.1 jar (Forge/Fabric) is downloaded from Modrinth and merged with the
+// NeoForge metadata + small glue code in src/. The pack content itself is not stored in this repo.
+version = '1.9.4-neoforge.2'
+base.archivesName = 'From-The-Fog-1.21.1'
+
+configurations {
+    upstreamJar { transitive = false }
+}
+
+dependencies {
+    upstreamJar 'maven.modrinth:p1WH6sHr:iZaSVw3p'   // From-The-Fog-1.21-1.21.1-v1.9.4-Forge-Fabric.jar
+}
+
+tasks.named('jar', Jar) {
+    // our files are added first, so EXCLUDE keeps them over any upstream copies
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ zipTree(configurations.upstreamJar.singleFile) }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+}
