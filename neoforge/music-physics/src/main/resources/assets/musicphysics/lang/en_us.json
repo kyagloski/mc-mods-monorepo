@@ -29,7 +29,7 @@
   "musicphysics.configuration.onlyInCaves": "Only In Caves",
   "musicphysics.configuration.onlyInCaves.tooltip": "Only detune/warble while Sound Physics measures cave-like reverb around you. Fades in and out smoothly.",
   "musicphysics.configuration.caveReverbThreshold": "Cave Reverb Threshold",
-  "musicphysics.configuration.caveReverbThreshold.tooltip": "How much measured reverb counts as a cave. Lower = triggers in smaller or less enclosed spaces.",
+  "musicphysics.configuration.caveReverbThreshold.tooltip": "How much measured reverb counts as a cave (used by Only In Caves and Effects Only In Caves). Lower = triggers in smaller or less enclosed spaces.",
   "musicphysics.configuration.corruption": "Deep Corruption",
   "musicphysics.configuration.corruption.tooltip": "Music sounds corrupted deep underground and in the Deep Dark.",
   "musicphysics.configuration.enabled": "Enabled",
@@ -43,5 +43,7 @@
   "musicphysics.configuration.effect": "Effect",
   "musicphysics.configuration.effect.tooltip": "Ring Modulator = metallic broken-radio growl, Flanger = warping swirl, Echo = ghostly repeats, Distortion = crunchy, None = slowdown/warble/muffle only.",
   "musicphysics.configuration.slowdown": "Slowdown",
-  "musicphysics.configuration.slowdown.tooltip": "How much slower and lower the music plays at full corruption. 0.06 = 6% (about a semitone)."
+  "musicphysics.configuration.slowdown.tooltip": "How much slower and lower the music plays at full corruption. 0.06 = 6% (about a semitone).",
+  "musicphysics.configuration.effectsOnlyInCaves": "Effects Only In Caves",
+  "musicphysics.configuration.effectsOnlyInCaves.tooltip": "Distance, Reverb Amount and Minimum Reverb only apply in caves and fade in/out smoothly. On the surface music sounds normal."
 }

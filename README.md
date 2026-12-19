@@ -11,7 +11,7 @@ Every project lives in its own folder, grouped by platform, with its own README.
 | Project | Type | What it does |
 |---|---|---|
 | [JEI Button Hider](neoforge/jei-button-hider) | Mod (client) | Hides JEI's config, bookmark and history buttons while the overlay is toggled off, or always (the search bar widens to fill the gap). |
-| [Music Physics](neoforge/music-physics) | Add-on for Sound Physics Remastered (client) | Background music picks up Sound Physics reverb from your surroundings, plus distance, bigger reverb spaces, cave-only tape detune and a "corrupted" sound deep underground and in the Deep Dark. |
+| [Music Physics](neoforge/music-physics) | Add-on for Sound Physics Remastered (client) | Background music picks up Sound Physics reverb from your surroundings. In caves it adds distance, bigger reverb spaces and tape detune, plus a "corrupted" sound deep underground and in the Deep Dark. Normal on the surface. |
 | [Sophisticated Backpacks × Sounds Compat](neoforge/sophisticated-backpacks-sounds-compat) | Compat mod (client) | Makes the Sounds mod's item click, shift-click, swap and drag sounds work inside Sophisticated Backpacks and Storage screens. |
 | [Stack to Nearby Chests: Backpacks patch](neoforge/stack-to-nearby-chests-backpacks) | Patched build of an LGPL mod | Adds Sophisticated Backpacks support to [Stack to Nearby Chests](https://github.com/xiaocihua/stack-to-nearby-chests): placed backpacks count as containers, and a quick-stack button on backpack screens. |
 

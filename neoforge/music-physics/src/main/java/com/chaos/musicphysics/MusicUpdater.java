@@ -53,8 +53,8 @@ public final class MusicUpdater {
     private static boolean applying;
     /** Strongest reverb send Sound Physics computed for the music at the last evaluation (before our shaping). */
     private static volatile float rawReverb;
-    /** Smoothed 0..1 "how cave-like" factor, main thread. */
-    private static float caveFactor;
+    /** Smoothed 0..1 "how cave-like" the surroundings are (from Sound Physics' measured reverb). Main thread writes. */
+    private static volatile float caveness;
 
     // ---- detune / warble (main thread) ----
     private static final java.util.Map<SoundInstance, float[]> PITCH_STATE = new java.util.WeakHashMap<>();
@@ -79,13 +79,13 @@ public final class MusicUpdater {
             double wobble = MusicPhysics.WOBBLE_AMOUNT.get();
             double speed = MusicPhysics.WOBBLE_SPEED.get();
             double t = net.minecraft.Util.getMillis() / 1000.0;
-            float target = 1f;
-            if (MusicPhysics.ONLY_IN_CAVES.get()) {
-                float th = MusicPhysics.CAVE_THRESHOLD.get().floatValue();
-                target = enabled() && mc.level != null ? clamp((rawReverb - th) / 0.25f + 0.5f) : 0f;
-            }
-            // glide ~2.5 s between "outside" and "in a cave" so the pitch bends instead of jumping
-            caveFactor += Math.max(-0.02f, Math.min(0.02f, target - caveFactor));
+            float th = MusicPhysics.CAVE_THRESHOLD.get().floatValue();
+            float target = enabled() && mc.level != null ? clamp((rawReverb - th) / 0.25f + 0.5f) : 0f;
+            // glide ~2.5 s between "outside" and "in a cave" so effects bend in instead of jumping
+            float cv = caveness;
+            cv += Math.max(-0.02f, Math.min(0.02f, target - cv));
+            caveness = cv;
+            float caveFactor = MusicPhysics.ONLY_IN_CAVES.get() ? cv : 1f;
             for (var e : new ArrayList<>(map.entrySet())) {
                 SoundInstance inst = e.getKey();
                 if (inst.getSource() != SoundSource.MUSIC || !inst.isRelative()) continue;
@@ -146,6 +146,14 @@ public final class MusicUpdater {
             w = MusicPhysics.REVERB_SIZE.get().weights;
         } catch (Throwable t) {
             return false;
+        }
+        // On the surface the music stays normal: distance, minimum reverb and the reverb boost
+        // fade in with how cave-like the surroundings are.
+        if (MusicPhysics.EFFECTS_ONLY_IN_CAVES.get()) {
+            float cf = caveness;
+            d *= cf;
+            min *= cf;
+            amount = 1f + (amount - 1f) * cf;
         }
         float mult = amount * (1f + 0.5f * d);  // keeps growing past d=1 (values are clamped below)
         float[] g = {g0, g1, g2, g3};

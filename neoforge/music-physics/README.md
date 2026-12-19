@@ -2,7 +2,7 @@
 
 **NeoForge 1.21.1 · client-only · add-on for [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) 1.5.x**
 
-Sound Physics Remastered deliberately skips background music because music has no position in the world. This add-on treats the music as if it plays from your head, so it picks up the reverb of your surroundings: caves echo, rooms sound tight, open fields stay dry. On top of that it adds distance, extra reverb, tape-style detune and a "corrupted" sound deep underground.
+Sound Physics Remastered deliberately skips background music because music has no position in the world. This add-on treats the music as if it plays from your head, so it picks up the reverb of your surroundings: caves echo, rooms sound tight, open fields stay dry. In caves it adds distance, extra reverb and tape-style detune, plus a "corrupted" sound deep underground. **On the surface the music sounds normal.**
 
 ## Features
 
@@ -10,6 +10,7 @@ Sound Physics Remastered deliberately skips background music because music has n
 | Option | Default | |
 |---|---|---|
 | Apply Sound Physics to Music | on | Master toggle |
+| Effects Only In Caves | on | Distance, Reverb Amount and Minimum Reverb only apply in caves and fade in/out smoothly. On the surface you only get the real reverb Sound Physics measures. |
 | Update Interval (ticks) | 30 | How often the music's environment is re-evaluated while a song plays |
 | Distance | 1.0 (0 – 3) | Makes the music sound further away: quieter, more muffled, more reverb |
 | Reverb Amount | 4.0 (0 – 4) | Multiplier on the reverb Sound Physics measures |
@@ -20,7 +21,7 @@ Sound Physics Remastered deliberately skips background music because music has n
 | Option | Default | |
 |---|---|---|
 | Only In Caves | on | Only detune while Sound Physics measures cave-like reverb (fades in/out) |
-| Cave Reverb Threshold | 0.25 | How enclosed a space must be to count as a cave |
+| Cave Reverb Threshold | 0.25 | How enclosed a space must be to count as a cave (shared by both "only in caves" options) |
 | Detune Chance | 0.6 | Chance a song is detuned |
 | Detune Amount | 0.1 | Max pitch/speed change (0.1 = 10 %) |
 | Detune Direction | `SLOWER` | `SLOWER`, `FASTER`, `BOTH` |
@@ -45,6 +46,7 @@ All options are in the in-game config screen (*Mods → Music Physics → Config
 
 - A mixin on `SoundPhysics.processSound` re-runs the evaluation for music from the camera position, then resets the listener-relative source back to `(0,0,0)`.
 - A mixin on `SoundPhysics.setEnvironment` reshapes the reverb send gains and the direct filter for music only.
+- "In a cave" is a smoothed 0–1 value derived from the strongest reverb send Sound Physics computes for the music (before any shaping), compared against Cave Reverb Threshold.
 - A client tick handler re-evaluates playing music periodically and drives pitch (detune, warble, corruption dips).
 - Corruption uses its own OpenAL EFX effect slot on aux send 3 (the slot Sound Physics uses for its shortest reverb) while active; Sound Physics gets it back on its next evaluation. If the audio device has fewer than 4 aux sends, only the pitch and muffling parts are used.
 

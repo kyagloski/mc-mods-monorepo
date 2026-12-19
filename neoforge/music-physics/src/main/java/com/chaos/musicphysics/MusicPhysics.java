@@ -18,6 +18,7 @@ public final class MusicPhysics {
     static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue ENABLED;
     public static final ModConfigSpec.IntValue UPDATE_TICKS;
+    public static final ModConfigSpec.BooleanValue EFFECTS_ONLY_IN_CAVES;
     public static final ModConfigSpec.DoubleValue DISTANCE;
     public static final ModConfigSpec.DoubleValue REVERB_AMOUNT;
     public static final ModConfigSpec.DoubleValue MIN_REVERB;
@@ -57,6 +58,10 @@ public final class MusicPhysics {
                 .define("affectMusic", true);
         UPDATE_TICKS = b.comment("How often (in ticks, 20 = 1 second) the music's reverb is re-evaluated while a song plays")
                 .defineInRange("updateIntervalTicks", 30, 5, 1200);
+        EFFECTS_ONLY_IN_CAVES = b.comment("Distance, Reverb Amount and Minimum Reverb only apply in caves (fade in/out smoothly);",
+                        "on the surface the music sounds normal apart from the real reverb Sound Physics measures.",
+                        "Cave detection uses 'caveReverbThreshold' in the detune section")
+                .define("effectsOnlyInCaves", true);
         DISTANCE = b.comment("How far away the music sounds. 0 = right next to you, 1 = very distant, 3 = barely-there echo from far away",
                         "(quieter, more muffled direct sound and a bit more reverb)")
                 .defineInRange("distance", 1.0, 0.0, 3.0);
@@ -72,7 +77,8 @@ public final class MusicPhysics {
                         "Uses the reverb Sound Physics measures from your surroundings, not the Minimum Reverb / Reverb Amount settings.",
                         "Needs 'Apply Sound Physics to Music' to be on")
                 .define("onlyInCaves", true);
-        CAVE_THRESHOLD = b.comment("How much measured reverb counts as 'in a cave'. Lower = triggers in smaller/less enclosed spaces")
+        CAVE_THRESHOLD = b.comment("How much measured reverb counts as 'in a cave' (used by 'onlyInCaves' and 'effectsOnlyInCaves').",
+                        "Lower = triggers in smaller/less enclosed spaces")
                 .defineInRange("caveReverbThreshold", 0.25, 0.0, 1.0);
         DETUNE_CHANCE = b.comment("Chance (0-1) that a song plays detuned. Pitch and speed change together, like a tape or record",
                         "0 = never, 1 = every song")
