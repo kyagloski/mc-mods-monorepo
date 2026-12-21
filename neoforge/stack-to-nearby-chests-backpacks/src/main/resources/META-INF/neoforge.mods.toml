@@ -1,0 +1,43 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0"
+issueTrackerURL="https://github.com/xiaocihua/stack-to-nearby-chests/issues"
+
+[[mods]]
+modId="stacktonearbychests"
+version="0.5.10"
+displayName="Stack to Nearby Chests"
+displayURL="https://github.com/xiaocihua/stack-to-nearby-chests"
+logoFile="assets/stack-to-nearby-chests/icon.png"
+authors="xiaocihua"
+description='''
+A client-side mod that adds Terraria-style quick stacking and restocking.
+Patched build: Sophisticated Backpacks support, and Create item vaults (needs the jar on the server too).
+'''
+
+[[mixins]]
+config="stacktonearbychests.mixins.json"
+
+[[mixins]]
+config="stacktonearbychests_patch.mixins.json"
+
+[[dependencies.stacktonearbychests]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.244,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.stacktonearbychests]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.stacktonearbychests]]
+modId="cloth_config"
+type="optional"
+versionRange="[15.0.0,16.0.0)"
+ordering="NONE"
+side="CLIENT"

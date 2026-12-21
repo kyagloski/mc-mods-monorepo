@@ -1,7 +1,7 @@
 // Patched build of Stack to Nearby Chests 0.5.10 (NeoForge 1.21.1, LGPL-3.0) by xiaocihua.
 // The upstream jar is downloaded from Modrinth; the two classes in src/ are compiled against it
 // and replace / extend the originals in the output jar.
-version = '0.5.10-backpacks-v5'
+version = '0.5.10-backpacks-v6'
 base.archivesName = 'stack-to-nearby-chests-neoforge-mc1.21.1'
 
 def upstream = 'maven.modrinth:KdaRmz70:bqxI4v8L'   // stack-to-nearby-chests-neoforge-mc1.21.1-0.5.10.jar
