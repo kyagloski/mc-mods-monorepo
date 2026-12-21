@@ -15,12 +15,22 @@ Every project lives in its own folder, grouped by platform, with its own README.
 | [Sophisticated Backpacks × Sounds Compat](neoforge/sophisticated-backpacks-sounds-compat) | Compat mod (client) | Makes the Sounds mod's item click, shift-click, swap and drag sounds work inside Sophisticated Backpacks and Storage screens. |
 | [From The Fog: NeoForge port](neoforge/from-the-fog-port) | Unofficial port of a CC BY-NC-SA mod | Makes [From The Fog](https://modrinth.com/mod/from-the-fog) 1.9.4 (Herobrine) by Lunar Eclipse Studios run on NeoForge 1.21.1, with a working Config button and its settings menu usable in singleplayer without cheats. |
 | [Stack to Nearby Chests: Backpacks patch](neoforge/stack-to-nearby-chests-backpacks) | Patched build of an LGPL mod | Adds Sophisticated Backpacks support to [Stack to Nearby Chests](https://github.com/xiaocihua/stack-to-nearby-chests): placed backpacks count as containers, and a quick-stack button on backpack screens. |
+| [Leaf Snow Drip](neoforge/leaf-snow-drip) | Mod (client) | Leaves with snow on top get snow running down their sides, and grass, ferns and bushes get snow caps. Works with any foliage resource pack, Snow! Real Magic and Voxy. |
+| [Sable Sky Light Fix](neoforge/sable-sky-light-fix) | Fix mod for Sable (client) | Stops Sable physics objects going black at night when Sable's sky light samples land inside terrain. |
+| [Stock Link Crafting](neoforge/stock-link-crafting) | Add-on for Create + JEI | Attach a Stock Link to a crafting table and JEI's + fills the grid from your inventory, your backpacks and nearby Item Vaults. Includes a Ponder scene. |
 
 ### Shader packs (Iris)
 
 | Project | Type | What it does |
 |---|---|---|
 | [Voxy AMD + Diagonal Light Fix](shaderpacks/voxy-amd-diagonal-light-fix) | Patch for Complementary Reimagined + Euphoria Patches | Fixes black/NaN Voxy LODs on AMD GPUs and colored blocklight cutting off along block diagonals. Shipped as a patch file, as the shader licenses require. |
+| [Photon: Hand Particles Fix](shaderpacks/photon-hand-particles-fix) | Patch for Photon v1.4 | Stops particles being drawn in front of held items and the hand. Shipped as a patch file. |
+
+### Resource packs
+
+| Project | Type | What it does |
+|---|---|---|
+| [Rainbow's Foliage: Shading Fix](resourcepacks/rainbows-foliage-shading-fix) | Patch script for Rainbow's Foliage v2.2 | Turns vanilla shading back on for the pack's leaves, so tree undersides are darker without shaders. No pack files included. |
 
 ## Repository layout
 
@@ -32,9 +42,15 @@ Every project lives in its own folder, grouped by platform, with its own README.
 │   ├── music-physics/
 │   ├── sophisticated-backpacks-sounds-compat/
 │   ├── stack-to-nearby-chests-backpacks/
-│   └── from-the-fog-port/
-└── shaderpacks/                     shader patches (no shader code is redistributed)
-    └── voxy-amd-diagonal-light-fix/
+│   ├── from-the-fog-port/
+│   ├── leaf-snow-drip/
+│   ├── sable-sky-light-fix/
+│   └── stock-link-crafting/
+├── shaderpacks/                     shader patches (no shader code is redistributed)
+│   ├── voxy-amd-diagonal-light-fix/
+│   └── photon-hand-particles-fix/
+└── resourcepacks/                   resource pack patches (no pack files are redistributed)
+    └── rainbows-foliage-shading-fix/
 ```
 
 ## Building
@@ -48,11 +64,12 @@ Requires JDK 21 (Gradle downloads everything else, including NeoForge and the ot
 
 Jars are written to each project's `build/libs/` and also collected in `build/libs/` at the repository root.
 
-Other mods' APIs are compile-only dependencies pulled from Maven (JEI from BlameJared, everything else from the Modrinth Maven), so nothing third-party is checked in.
+Other mods' APIs are compile-only dependencies pulled from Maven (JEI from BlameJared, everything else from the Modrinth Maven; libraries nested inside a mod's jar, like Ponder in Create, are unpacked from it at build time), so nothing third-party is checked in. Leaf Snow Drip needs two textures from the Immersive Snowy Leaves pack copied in before building (see its README).
 
 ## Licenses
 
-- My own mods (JEI Button Hider, Music Physics, Sophisticated Backpacks × Sounds Compat): **MIT**, see [`LICENSE`](LICENSE).
+- My own mods (JEI Button Hider, Music Physics, Sophisticated Backpacks × Sounds Compat, Leaf Snow Drip, Sable Sky Light Fix, Stock Link Crafting): **MIT**, see [`LICENSE`](LICENSE).
 - Stack to Nearby Chests patch: **LGPL-3.0**, same as upstream (see its folder).
 - From The Fog port: **CC BY-NC-SA 4.0**, same as upstream (see its folder).
-- Shader patch: subject to the Complementary and Euphoria Patches licenses (included in its folder).
+- Shader patches: subject to the Complementary and Euphoria Patches licenses, and the Photon license (included in their folders).
+- Rainbow's Foliage patch script: MIT; the pack itself is not included.
