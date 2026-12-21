@@ -17,7 +17,7 @@ Every project lives in its own folder, grouped by platform, with its own README.
 | [Stack to Nearby Chests: Backpacks patch](neoforge/stack-to-nearby-chests-backpacks) | Patched build of an LGPL mod | Adds Sophisticated Backpacks support to [Stack to Nearby Chests](https://github.com/xiaocihua/stack-to-nearby-chests): placed backpacks count as containers, and a quick-stack button on backpack screens. |
 | [Leaf Snow Drip](neoforge/leaf-snow-drip) | Mod (client) | Leaves with snow on top get snow running down their sides, and grass, ferns and bushes get snow caps. Works with any foliage resource pack, Snow! Real Magic and Voxy. |
 | [Sable Sky Light Fix](neoforge/sable-sky-light-fix) | Fix mod for Sable (client) | Stops Sable physics objects going black at night when Sable's sky light samples land inside terrain. |
-| [Stock Link Crafting](neoforge/stock-link-crafting) | Add-on for Create + JEI | Attach a Stock Link to a crafting table and JEI's + fills the grid from your inventory, your backpacks and nearby Item Vaults. Includes a Ponder scene. |
+| [Stock Link Crafting](neoforge/stock-link-crafting) | Add-on for Create + JEI | Attach a Stock Link to a crafting table and JEI's + fills the grid from your inventory and nearby Item Vaults. Includes a Ponder scene. |
 
 ### Shader packs (Iris)
 

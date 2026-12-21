@@ -12,8 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.List;
 
 /**
- * Server to client: this crafting menu is Stock-Linked, and this is what its extra sources (backpacks and
- * nearby vaults) hold. The client knows its own inventory but not these, and JEI needs them to show what's missing.
+ * Server to client: this crafting menu is Stock-Linked, and this is what the nearby vaults hold. The client knows its own inventory but not these, and JEI needs them to show what's missing.
  */
 public record StockPayload(int containerId, List<ItemStack> items, List<Integer> counts) implements CustomPacketPayload {
     public static final Type<StockPayload> TYPE =

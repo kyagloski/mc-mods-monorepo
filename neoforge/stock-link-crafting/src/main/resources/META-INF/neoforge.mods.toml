@@ -4,10 +4,10 @@ license = "MIT"
 
 [[mods]]
 modId = "stocklinkcrafting"
-version = "1.0.0"
+version = "1.1.0"
 authors = "kyagloski"
 displayName = "Stock Link Crafting"
-description = "Attach a Create Stock Link to a crafting table and JEI's + button fills the grid from your inventory, your backpacks and the Item Vaults nearby. Needed on both server and client."
+description = "Attach a Create Stock Link to a crafting table and JEI's + button fills the grid from your inventory and the Item Vaults nearby. Needed on both server and client."
 
 [[dependencies.stocklinkcrafting]]
 modId = "neoforge"

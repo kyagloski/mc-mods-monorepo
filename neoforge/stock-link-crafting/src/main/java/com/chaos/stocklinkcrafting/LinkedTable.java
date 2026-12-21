@@ -84,17 +84,6 @@ public final class LinkedTable {
 
     // ---------------- sources ----------------
 
-    /** Item inventories carried as items, e.g. Sophisticated Backpacks. */
-    private static List<IItemHandler> carried(ServerPlayer p) {
-        List<IItemHandler> out = new ArrayList<>();
-        for (ItemStack s : p.getInventory().items) {
-            if (s.isEmpty()) continue;
-            IItemHandler h = s.getCapability(Capabilities.ItemHandler.ITEM);
-            if (h != null) out.add(h);
-        }
-        return out;
-    }
-
     private static Class<?> vaultClass;
     private static Method vaultController;
 
@@ -138,7 +127,7 @@ public final class LinkedTable {
 
     // ---------------- stock sync ----------------
 
-    /** Tell the client what this menu's extra sources hold, if it is linked and the stock changed. */
+    /** Tell the client what the nearby vaults hold, if it is linked and the stock changed. */
     public static void sendStock(ServerPlayer p, CraftingMenu menu, boolean force) {
         BlockPos table = linkedTable(p, menu);
         if (table == null) {
@@ -146,8 +135,7 @@ public final class LinkedTable {
                 PacketDistributor.sendToPlayer(p, new StockPayload(-1, List.of(), List.of()));
             return;
         }
-        List<IItemHandler> sources = new ArrayList<>(carried(p));
-        sources.addAll(vaults(p.serverLevel(), table));
+        List<IItemHandler> sources = vaults(p.serverLevel(), table);
         // merge equal stacks (same item and components)
         Map<Integer, List<int[]>> buckets = new HashMap<>();
         List<ItemStack> items = new ArrayList<>();
@@ -202,7 +190,6 @@ public final class LinkedTable {
 
         List<IItemHandler> sources = new ArrayList<>();
         sources.add(new PlayerMainInvWrapper(p.getInventory()));
-        sources.addAll(carried(p));
         sources.addAll(vaults(p.serverLevel(), table));
 
         int sets = 0, maxSets = msg.max() ? 64 : 1;

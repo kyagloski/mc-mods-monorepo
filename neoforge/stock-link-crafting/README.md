@@ -5,10 +5,11 @@
 Attach a Create **Stock Link** to any side of a crafting table, and JEI's **+** button fills the crafting grid from:
 
 1. your inventory,
-2. item inventories you carry (Sophisticated Backpacks, or any item exposing an item handler),
-3. Create **Item Vaults** within 10 blocks of the table (configurable).
+2. Create **Item Vaults** within 10 blocks of the table (configurable).
 
-Shift-click **+** to fill as many crafts as the stock allows (up to a stack). JEI marks missing ingredients as usual, counting backpacks and nearby vaults too (the server sends their contents to the client every second while the table is open). Tables without a Stock Link behave exactly as before. A Ponder scene explains it on the Crafting Table and the Stock Link.
+Backpacks are not used, and backpack crafting grids are unaffected.
+
+Shift-click **+** to fill as many crafts as the stock allows (up to a stack). JEI marks missing ingredients as usual, counting the nearby vaults too (the server sends their contents to the client every second while the table is open). Tables without a Stock Link behave exactly as before. A Ponder scene explains it on the Crafting Table and the Stock Link.
 
 ## Config
 

@@ -62,7 +62,7 @@ final class StockLinkScenes {
         scene.overlay().showControls(util.vector().topOf(vault), Pointing.DOWN, 80)
                 .withItem(new ItemStack(Items.OAK_PLANKS));
         scene.overlay().showText(100)
-                .text("Ingredients are taken from your inventory and backpacks first, then from the vaults")
+                .text("Ingredients are taken from your inventory first, then from the vaults")
                 .pointAt(util.vector().topOf(vault))
                 .placeNearTarget();
         scene.idle(110);

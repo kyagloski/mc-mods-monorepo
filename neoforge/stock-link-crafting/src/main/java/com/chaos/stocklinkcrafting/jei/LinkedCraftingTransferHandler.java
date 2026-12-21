@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** JEI's + on a Stock-Linked crafting table: count and pull from inventory, backpacks and nearby vaults. */
+/** JEI's + on a Stock-Linked crafting table: count and pull from inventory and nearby vaults. */
 final class LinkedCraftingTransferHandler implements IRecipeTransferHandler<CraftingMenu, RecipeHolder<CraftingRecipe>> {
     private static final int MAX_ALTERNATIVES = 128;
 
@@ -59,7 +59,7 @@ final class LinkedCraftingTransferHandler implements IRecipeTransferHandler<Craf
         if (stock == null) return vanilla.transferRecipe(menu, recipe, slots, player, maxTransfer, doTransfer);
 
         // everything the server will be able to use: the player's inventory, the grid (it gets emptied first),
-        // and the backpacks and vaults the server told us about
+        // and the vaults the server told us about
         List<ItemStack> pool = new ArrayList<>();
         for (ItemStack s : player.getInventory().items) if (!s.isEmpty()) pool.add(s.copy());
         for (int i = 1; i <= 9; i++) {
