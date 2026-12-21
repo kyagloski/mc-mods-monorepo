@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "sableskylightfix"
-version = "1.0.0"
+version = "1.1.0"
 authors = "kyagloski"
 displayName = "Sable Sky Light Fix"
 description = "Stops Sable physics objects going black at night when Sable's sky light samples land inside terrain. Client only."

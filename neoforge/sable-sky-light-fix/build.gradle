@@ -1,4 +1,4 @@
-version = '1.0.0'
+version = '1.1.0'
 base.archivesName = 'sableskylightfix-neoforge-1.21.1'
 
 // Sable keeps its math API in a jar nested inside its own (jar-in-jar); unpack it for compiling

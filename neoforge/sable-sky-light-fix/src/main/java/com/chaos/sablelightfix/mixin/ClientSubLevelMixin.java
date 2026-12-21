@@ -28,7 +28,7 @@ public abstract class ClientSubLevelMixin {
     @Inject(method = "computeSubLevelSkyLight", at = @At("RETURN"), cancellable = true)
     private void sableskylightfix$sampleAbove(Pose3dc pose, CallbackInfoReturnable<Integer> cir) {
         int best = cir.getReturnValueI();
-        if (best >= 15) return;
+        if (best >= 15 || com.chaos.sablelightfix.SableSkyLightFix.bypass) return;
         try {
             ClientLevel level = getLevel();
             BoundingBox3dc b = boundingBox();
