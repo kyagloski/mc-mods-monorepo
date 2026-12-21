@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "sableskylightfix"
+version = "1.0.0"
+authors = "kyagloski"
+displayName = "Sable Sky Light Fix"
+description = "Stops Sable physics objects going black at night when Sable's sky light samples land inside terrain. Client only."
+
+[[dependencies.sableskylightfix]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.sableskylightfix]]
+modId = "sable"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[mixins]]
+config = "sableskylightfix.mixins.json"

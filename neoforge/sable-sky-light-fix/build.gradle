@@ -1,0 +1,20 @@
+version = '1.0.0'
+base.archivesName = 'sableskylightfix-neoforge-1.21.1'
+
+// Sable keeps its math API in a jar nested inside its own (jar-in-jar); unpack it for compiling
+configurations { jarInJar }
+
+def unpackJarJar = tasks.register('unpackJarJar', Copy) {
+    from({ configurations.jarInJar.collect { zipTree(it) } }) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { path = name }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('jarjar')
+}
+
+dependencies {
+    jarInJar('maven.modrinth:T9PomCSv:fg9dTRz9') { transitive = false }   // Sable 2.0.6+mc1.21.1
+    compileOnly('maven.modrinth:T9PomCSv:fg9dTRz9') { transitive = false }
+    compileOnly files({ fileTree(layout.buildDirectory.dir('jarjar')).matching { include '*.jar' }.files }).builtBy(unpackJarJar)
+}
