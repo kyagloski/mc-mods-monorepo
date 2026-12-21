@@ -14,11 +14,13 @@ import java.util.List;
 /**
  * Server to client: this crafting menu is Stock-Linked, and this is what the nearby vaults hold. The client knows its own inventory but not these, and JEI needs them to show what's missing.
  */
-public record StockPayload(int containerId, List<ItemStack> items, List<Integer> counts) implements CustomPacketPayload {
+public record StockPayload(int containerId, int vaults, int radius, List<ItemStack> items, List<Integer> counts) implements CustomPacketPayload {
     public static final Type<StockPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(StockLinkCrafting.ID, "stock"));
     public static final StreamCodec<RegistryFriendlyByteBuf, StockPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, StockPayload::containerId,
+            ByteBufCodecs.VAR_INT, StockPayload::vaults,
+            ByteBufCodecs.VAR_INT, StockPayload::radius,
             ItemStack.OPTIONAL_LIST_STREAM_CODEC, StockPayload::items,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), StockPayload::counts,
             StockPayload::new);

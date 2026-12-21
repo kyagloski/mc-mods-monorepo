@@ -1,4 +1,4 @@
-version = '1.1.0'
+version = '2.0.0'
 base.archivesName = 'stocklinkcrafting-neoforge-1.21.1'
 
 // Ponder ships inside Create's jar (jar-in-jar); unpack it for compiling
@@ -15,6 +15,7 @@ def unpackJarJar = tasks.register('unpackJarJar', Copy) {
 
 dependencies {
     jarInJar('maven.modrinth:LNytGWDc:UjX6dr61') { transitive = false }   // Create 6.0.10+mc1.21.1
+    compileOnly('maven.modrinth:LNytGWDc:UjX6dr61') { transitive = false }
     compileOnly 'mezz.jei:jei-1.21.1-neoforge:19.76.1.481'
     compileOnly files({ fileTree(layout.buildDirectory.dir('jarjar')).matching { include '*.jar' }.files }).builtBy(unpackJarJar)
 }

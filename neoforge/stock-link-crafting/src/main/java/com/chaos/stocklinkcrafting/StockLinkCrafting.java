@@ -26,8 +26,8 @@ public final class StockLinkCrafting {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        RADIUS = b.comment("How far from a Stock-Linked crafting table Item Vaults are used, in blocks.")
-                .defineInRange("vaultRadius", 10, 1, 64);
+        RADIUS = b.comment("How far from the crafting table a Packager on the table's logistics network may be for its inventory to be used, in blocks. 0 = anywhere on the network (like a Stock Keeper).")
+                .defineInRange("packagerRange", 10, 0, 100000);
         SPEC = b.build();
     }
 
@@ -39,10 +39,13 @@ public final class StockLinkCrafting {
         if (FMLEnvironment.dist.isClient() && ModList.get().isLoaded("ponder")) {
             com.chaos.stocklinkcrafting.ponder.PonderSetup.init();
         }
+        if (FMLEnvironment.dist.isClient()) {
+            com.chaos.stocklinkcrafting.client.LinkIndicator.init();
+        }
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("1").optional();
+        PayloadRegistrar r = event.registrar("2").optional();
         r.playToServer(TransferPayload.TYPE, TransferPayload.CODEC, TransferPayload::handle);
         r.playToClient(StockPayload.TYPE, StockPayload.CODEC, StockPayload::handle);
     }

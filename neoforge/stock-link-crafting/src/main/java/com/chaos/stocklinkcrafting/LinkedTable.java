@@ -3,6 +3,10 @@ package com.chaos.stocklinkcrafting;
 import com.chaos.stocklinkcrafting.mixin.CraftingMenuAccessor;
 import com.chaos.stocklinkcrafting.net.StockPayload;
 import com.chaos.stocklinkcrafting.net.TransferPayload;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
+import com.simibubi.create.content.logistics.packager.PackagerItemHandler;
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,22 +17,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +37,6 @@ import java.util.WeakHashMap;
 /** Server side: is a crafting menu's table Stock-Linked, what can it reach, and filling its grid from that. */
 public final class LinkedTable {
     private static final ResourceLocation STOCK_LINK = ResourceLocation.fromNamespaceAndPath("create", "stock_link");
-    private static final ResourceLocation VAULT = ResourceLocation.fromNamespaceAndPath("create", "item_vault");
     private static final int GRID_FIRST = 1, GRID_SIZE = 9; // CraftingMenu: slot 0 is the result
 
     /** Per player: hash of the last stock sent, or null if the last menu wasn't linked. */
@@ -54,15 +52,16 @@ public final class LinkedTable {
         return ((CraftingMenuAccessor) menu).stocklinkcrafting$access().evaluate((level, pos) -> pos).orElse(null);
     }
 
-    /** A Create Stock Link is attached to one of the block's faces. */
-    static boolean isLinked(ServerLevel level, BlockPos table) {
+    /** The Create Stock Link attached to one of the table's faces, if any. */
+    static PackagerLinkBlockEntity attachedLink(ServerLevel level, BlockPos table) {
         for (Direction d : Direction.values()) {
             BlockPos at = table.relative(d);
             BlockState s = level.getBlockState(at);
             if (!BuiltInRegistries.BLOCK.getKey(s.getBlock()).equals(STOCK_LINK)) continue;
-            if (attachedTo(s) == d.getOpposite()) return true;
+            if (attachedTo(s) == d.getOpposite() && level.getBlockEntity(at) instanceof PackagerLinkBlockEntity link)
+                return link;
         }
-        return false;
+        return null;
     }
 
     /** Which way from a face-attached block (lever, button, stock link) its supporting block is. */
@@ -77,65 +76,59 @@ public final class LinkedTable {
         };
     }
 
-    private static BlockPos linkedTable(ServerPlayer p, CraftingMenu menu) {
+    /** What a crafting menu's table is connected to: null if no Stock Link is attached at all. */
+    record Link(BlockPos table, List<IItemHandler> inventories) {
+        boolean networked() {
+            return !inventories.isEmpty();
+        }
+    }
+
+    private static Link link(ServerPlayer p, CraftingMenu menu) {
         BlockPos pos = tablePos(menu);
-        return pos != null && isLinked(p.serverLevel(), pos) ? pos : null;
+        if (pos == null) return null;
+        PackagerLinkBlockEntity link = attachedLink(p.serverLevel(), pos);
+        if (link == null) return null;
+        return new Link(pos, networkInventories(p, link, pos));
     }
 
     // ---------------- sources ----------------
 
-    private static Class<?> vaultClass;
-    private static Method vaultController;
-
-    /** Create Item Vaults with any block within the radius of the table; a multiblock vault counts once. */
-    private static List<IItemHandler> vaults(ServerLevel level, BlockPos table) {
+    /**
+     * The inventories Create's own Stock Keeper would see: for every Stock Link on the same logistics network
+     * (the frequency the link was tuned to before it was placed) that sits on a Packager, the inventory that
+     * Packager pulls from. A link placed untuned starts its own network with no Packagers, so it reaches nothing.
+     */
+    private static List<IItemHandler> networkInventories(ServerPlayer p, PackagerLinkBlockEntity tableLink, BlockPos table) {
+        LogisticallyLinkedBehaviour own = tableLink.behaviour;
+        if (own == null || own.freqId == null || !own.mayInteract(p)) return List.of();
         int r = StockLinkCrafting.RADIUS.get();
         double r2 = (double) r * r;
         List<IItemHandler> out = new ArrayList<>();
-        Set<BlockPos> controllers = new HashSet<>();
         Set<IItemHandler> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        int cx0 = (table.getX() - r) >> 4, cx1 = (table.getX() + r) >> 4;
-        int cz0 = (table.getZ() - r) >> 4, cz1 = (table.getZ() + r) >> 4;
-        for (int cx = cx0; cx <= cx1; cx++)
-            for (int cz = cz0; cz <= cz1; cz++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-                if (chunk == null) continue;
-                for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    BlockPos pos = be.getBlockPos();
-                    if (pos.distSqr(table) > r2) continue;
-                    if (!BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).equals(VAULT)) continue;
-                    if (!controllers.add(controller(be))) continue;
-                    IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-                    if (h != null && seen.add(h)) out.add(h);
-                }
-            }
-        return out;
-    }
-
-    private static BlockPos controller(BlockEntity be) {
-        try {
-            if (vaultClass != be.getClass()) {
-                vaultController = be.getClass().getMethod("getController");
-                vaultClass = be.getClass();
-            }
-            if (vaultController.invoke(be) instanceof BlockPos p) return p.immutable();
-        } catch (Throwable ignored) {
-            // not the Create class we expected: treat each block on its own
+        for (LogisticallyLinkedBehaviour b : LogisticallyLinkedBehaviour.getAllPresent(own.freqId, false)) {
+            if (!(b.blockEntity instanceof PackagerLinkBlockEntity other) || other == tableLink) continue;
+            PackagerBlockEntity packager = other.getPackager();
+            if (packager == null || packager.getLevel() != p.level()) continue;
+            if (r > 0 && packager.getBlockPos().distSqr(table) > r2) continue;
+            if (!packager.targetInventory.hasInventory()) continue;
+            IItemHandler h = packager.targetInventory.getInventory();
+            if (h == null || h instanceof PackagerItemHandler) continue;
+            if (seen.add(h)) out.add(h);
         }
-        return be.getBlockPos().immutable();
+        return out;
     }
 
     // ---------------- stock sync ----------------
 
     /** Tell the client what the nearby vaults hold, if it is linked and the stock changed. */
     public static void sendStock(ServerPlayer p, CraftingMenu menu, boolean force) {
-        BlockPos table = linkedTable(p, menu);
-        if (table == null) {
+        Link link = link(p, menu);
+        if (link == null) {
             if (LAST_SENT.remove(p) != null || force)
-                PacketDistributor.sendToPlayer(p, new StockPayload(-1, List.of(), List.of()));
+                PacketDistributor.sendToPlayer(p, new StockPayload(-1, 0, 0, List.of(), List.of()));
             return;
         }
-        List<IItemHandler> sources = vaults(p.serverLevel(), table);
+        List<IItemHandler> sources = link.inventories();
         // merge equal stacks (same item and components)
         Map<Integer, List<int[]>> buckets = new HashMap<>();
         List<ItemStack> items = new ArrayList<>();
@@ -160,11 +153,11 @@ public final class LinkedTable {
                 }
             }
         }
-        int hash = 31 * menu.containerId + counts.hashCode();
+        int hash = 31 * (31 * menu.containerId + sources.size()) + counts.hashCode();
         for (ItemStack s : items) hash = 31 * hash + ItemStack.hashItemAndComponents(s);
         Integer last = LAST_SENT.put(p, hash);
         if (force || last == null || last != hash)
-            PacketDistributor.sendToPlayer(p, new StockPayload(menu.containerId, items, counts));
+            PacketDistributor.sendToPlayer(p, new StockPayload(menu.containerId, sources.size(), StockLinkCrafting.RADIUS.get(), items, counts));
     }
 
     // ---------------- transfer ----------------
@@ -172,8 +165,12 @@ public final class LinkedTable {
     public static void transfer(ServerPlayer p, TransferPayload msg) {
         if (!(p.containerMenu instanceof CraftingMenu menu) || menu.containerId != msg.containerId()) return;
         if (!menu.stillValid(p)) return;
-        BlockPos table = linkedTable(p, menu);
-        if (table == null) return;
+        Link link = link(p, menu);
+        if (link == null) return;
+        if (!link.networked()) {
+            p.displayClientMessage(Component.translatable("stocklinkcrafting.message.unlinked"), true);
+            return;
+        }
 
         List<List<ItemStack>> want = new ArrayList<>(msg.grid());
         while (want.size() < GRID_SIZE) want.add(List.of());
@@ -190,7 +187,7 @@ public final class LinkedTable {
 
         List<IItemHandler> sources = new ArrayList<>();
         sources.add(new PlayerMainInvWrapper(p.getInventory()));
-        sources.addAll(vaults(p.serverLevel(), table));
+        sources.addAll(link.inventories());
 
         int sets = 0, maxSets = msg.max() ? 64 : 1;
         ItemStack[] grid = new ItemStack[GRID_SIZE];

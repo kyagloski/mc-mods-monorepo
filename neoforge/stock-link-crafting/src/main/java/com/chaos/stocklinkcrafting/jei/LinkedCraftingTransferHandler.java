@@ -56,7 +56,7 @@ final class LinkedCraftingTransferHandler implements IRecipeTransferHandler<Craf
     public IRecipeTransferError transferRecipe(CraftingMenu menu, RecipeHolder<CraftingRecipe> recipe,
                                                IRecipeSlotsView slots, Player player, boolean maxTransfer, boolean doTransfer) {
         StockPayload stock = ClientStock.forMenu(menu.containerId);
-        if (stock == null) return vanilla.transferRecipe(menu, recipe, slots, player, maxTransfer, doTransfer);
+        if (stock == null || stock.vaults() == 0) return vanilla.transferRecipe(menu, recipe, slots, player, maxTransfer, doTransfer);
 
         // everything the server will be able to use: the player's inventory, the grid (it gets emptied first),
         // and the vaults the server told us about
