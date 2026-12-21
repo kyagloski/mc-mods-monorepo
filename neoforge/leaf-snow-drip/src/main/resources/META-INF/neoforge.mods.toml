@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/kyagloski/mc-mods-monorepo/issues"
+
+[[mods]]
+modId = "leafsnowdrip"
+version = "1.4.0"
+authors = "kyagloski"
+displayURL = "https://github.com/kyagloski/mc-mods-monorepo"
+displayName = "Leaf Snow Drip"
+description = "Leaf blocks with snow on top get a snowy edge down their sides, like a snowy grass block. Client only; works with any leaf block and resource pack models."
+
+[[dependencies.leafsnowdrip]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "leafsnowdrip.mixins.json"
