@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "stocklinkcrafting"
+version = "1.0.0"
+authors = "kyagloski"
+displayName = "Stock Link Crafting"
+description = "Attach a Create Stock Link to a crafting table and JEI's + button fills the grid from your inventory, your backpacks and the Item Vaults nearby. Needed on both server and client."
+
+[[dependencies.stocklinkcrafting]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.stocklinkcrafting]]
+modId = "create"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.stocklinkcrafting]]
+modId = "jei"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "stocklinkcrafting.mixins.json"

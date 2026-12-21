@@ -1,0 +1,10 @@
+{
+  "stocklinkcrafting.message.missing": "Not enough ingredients in your inventory, backpacks or nearby vaults",
+  "stocklinkcrafting.jei.missing": "Missing from your inventory, backpacks and nearby vaults",
+  "stocklinkcrafting.ponder.stock_link_crafting.header": "Crafting from nearby Vaults",
+  "stocklinkcrafting.ponder.stock_link_crafting.text_1": "Attach a Stock Link to any side of a Crafting Table",
+  "stocklinkcrafting.ponder.stock_link_crafting.text_2": "Item Vaults within 10 blocks of the table (configurable) now count as part of your inventory",
+  "stocklinkcrafting.ponder.stock_link_crafting.text_3": "Open the table and press JEI's + button on any recipe",
+  "stocklinkcrafting.ponder.stock_link_crafting.text_4": "Ingredients are taken from your inventory and backpacks first, then from the vaults",
+  "stocklinkcrafting.ponder.stock_link_crafting.text_5": "Shift-click + to fill the grid with as many crafts as the stock allows"
+}
