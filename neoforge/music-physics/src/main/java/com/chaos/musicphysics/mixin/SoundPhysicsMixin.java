@@ -8,6 +8,8 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -25,5 +27,16 @@ public abstract class SoundPhysicsMixin {
                                                       float c0, float c1, float c2, float c3,
                                                       float directHF, float directGain, CallbackInfo ci) {
         if (MusicUpdater.shapeEnvironment(source, g0, g1, g2, g3, c0, c1, c2, c3, directHF, directGain)) ci.cancel();
+    }
+
+    /**
+     * With Sound Physics' "update_moving_sounds" off, evaluateEnvironment gives every RECORDS sound the default
+     * (dry) environment. While Music Physics evaluates a jukebox song itself, hide that category check.
+     */
+    @Redirect(method = "evaluateEnvironment",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/sounds/SoundSource;RECORDS:Lnet/minecraft/sounds/SoundSource;",
+                    opcode = Opcodes.GETSTATIC))
+    private static SoundSource musicphysics$allowRecords() {
+        return MusicUpdater.evaluatingRecord() ? null : SoundSource.RECORDS;
     }
 }

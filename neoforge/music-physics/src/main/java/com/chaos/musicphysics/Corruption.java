@@ -81,8 +81,13 @@ public final class Corruption {
     private static Effect builtType;
     private static boolean effectBroken;
     private static final java.util.Set<Integer> APPLIED = new java.util.HashSet<>();
-    /** Direct-path values Sound Physics (as shaped by us) last set for the music; restored when corruption ends. */
-    static volatile float lastDirectGain = 1f, lastDirectHF = 1f;
+    /** Per source: direct-path {gain, HF} Sound Physics (as shaped by us) last set; restored when corruption ends. */
+    private static final java.util.Map<Integer, float[]> LAST_DIRECT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final float[] DRY = {1f, 1f};
+
+    static void setLastDirect(int src, float gain, float hf) {
+        LAST_DIRECT.put(src, new float[] {gain, hf});
+    }
 
     private static Effect effectType() {
         try { return MusicPhysics.CORRUPT_EFFECT.get(); } catch (Throwable t) { return Effect.RING_MODULATOR; }
@@ -149,13 +154,15 @@ public final class Corruption {
     }
 
     /**
-     * Sound thread: apply (or remove) the corruption on a music source.
+     * Sound thread: apply (or remove) the corruption on a music or jukebox source.
+     * allowed = false removes it (e.g. jukebox corruption switched off).
      * Uses aux send 3, which Sound Physics uses for its shortest reverb; Sound Physics restores it on its next evaluation.
      */
-    static void applyAL(int src) {
+    static void applyAL(int src, boolean allowed) {
         try {
             AL10.alGetError();
-            float f = factor * strength();
+            float f = allowed ? factor * strength() : 0f;
+            float[] last = LAST_DIRECT.getOrDefault(src, DRY);
             Effect type = effectType();
             boolean haveEffect = ensureObjects(type);
             if (f <= 0.001f) {
@@ -163,7 +170,7 @@ public final class Corruption {
                     if (haveEffect || builtType != null) {
                         org.lwjgl.openal.AL11.alSource3i(src, EXTEfx.AL_AUXILIARY_SEND_FILTER, EXTEfx.AL_EFFECTSLOT_NULL, 3, EXTEfx.AL_FILTER_NULL);
                     }
-                    setDirect(src, lastDirectGain, lastDirectHF);
+                    setDirect(src, last[0], last[1]);
                 }
                 return;
             }
@@ -176,7 +183,7 @@ public final class Corruption {
                     org.slf4j.LoggerFactory.getLogger("musicphysics").warn("Music Physics: corruption effect unavailable on this audio device; using pitch + muffling only");
                 }
             }
-            setDirect(src, lastDirectGain * (1f - 0.45f * f), lastDirectHF * (1f - 0.6f * f));
+            setDirect(src, last[0] * (1f - 0.45f * f), last[1] * (1f - 0.6f * f));
             APPLIED.add(src);
         } catch (Throwable t) {
             effectBroken = true;
@@ -185,8 +192,8 @@ public final class Corruption {
     }
 
     /** Sound thread, right after Sound Physics re-applied its environment to the music source. */
-    static void afterSoundPhysics(int src) {
-        if (factor * strength() > 0.001f) applyAL(src);
+    static void afterSoundPhysics(int src, boolean allowed) {
+        if (allowed && factor * strength() > 0.001f) applyAL(src, true);
         else APPLIED.remove(src); // Sound Physics just restored its own send/direct filter; nothing to undo
     }
 

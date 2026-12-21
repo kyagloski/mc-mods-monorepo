@@ -5,11 +5,11 @@ issueTrackerURL = "https://github.com/kyagloski/mc-mods-monorepo/issues"
 
 [[mods]]
 modId = "musicphysics"
-version = "1.6.0"
+version = "1.7.0"
 authors = "kyagloski"
 displayURL = "https://github.com/kyagloski/mc-mods-monorepo"
 displayName = "Music Physics (Sound Physics add-on)"
-description = "Makes background music pick up Sound Physics Remastered reverb from your surroundings."
+description = "Makes background music and jukebox songs pick up Sound Physics Remastered reverb from your surroundings."
 
 [[mixins]]
 config = "musicphysics.mixins.json"

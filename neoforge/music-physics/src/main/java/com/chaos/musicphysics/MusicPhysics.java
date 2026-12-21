@@ -40,6 +40,10 @@ public final class MusicPhysics {
     public static final ModConfigSpec.EnumValue<Corruption.Effect> CORRUPT_EFFECT;
     public static final ModConfigSpec.DoubleValue CORRUPT_SLOWDOWN;
 
+    public static final ModConfigSpec.BooleanValue JUKEBOX_ENABLED;
+    public static final ModConfigSpec.BooleanValue JUKEBOX_DETUNE;
+    public static final ModConfigSpec.BooleanValue JUKEBOX_CORRUPTION;
+
     public enum DetuneDirection { SLOWER, FASTER, BOTH }
 
     public enum ReverbSize {
@@ -111,6 +115,18 @@ public final class MusicPhysics {
                 .defineEnum("effect", Corruption.Effect.RING_MODULATOR);
         CORRUPT_SLOWDOWN = b.comment("How much slower and lower the music plays at full corruption. 0.06 = 6% (about a semitone)")
                 .defineInRange("slowdown", 0.06, 0.0, 0.3);
+        b.pop();
+        b.push("jukebox");
+        JUKEBOX_ENABLED = b.comment("Apply Sound Physics reverb to music discs played by jukeboxes and the Sophisticated Backpacks",
+                        "jukebox upgrade, re-evaluated every 'updateIntervalTicks'. Sound Physics itself skips them unless its",
+                        "'update_moving_sounds' option is on. A disc playing from your own backpack is heard from your head, like music.",
+                        "Note blocks are not affected")
+                .define("affectJukeboxes", true);
+        JUKEBOX_DETUNE = b.comment("Also apply detune / tape warble to jukebox songs (same settings as music;",
+                        "'onlyInCaves' uses the reverb measured at the jukebox)")
+                .define("applyDetune", true);
+        JUKEBOX_CORRUPTION = b.comment("Also apply the deep corruption to jukebox songs while you are deep underground or in the Deep Dark")
+                .define("applyCorruption", true);
         b.pop();
         SPEC = b.build();
     }

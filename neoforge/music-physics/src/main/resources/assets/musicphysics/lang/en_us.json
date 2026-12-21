@@ -47,5 +47,13 @@
   "musicphysics.configuration.effectsOnlyInCaves": "Effects Only In Caves",
   "musicphysics.configuration.effectsOnlyInCaves.tooltip": "Distance, Reverb Amount and Minimum Reverb only apply in caves and fade in/out smoothly. On the surface music sounds normal.",
   "musicphysics.configuration.detuneBelowY": "Detune Below Y Level",
-  "musicphysics.configuration.detuneBelowY.tooltip": "Detune / warble only below this Y level. Starts fading in here, full 16 blocks lower. Combines with Only In Caves. 320 = no height limit."
+  "musicphysics.configuration.detuneBelowY.tooltip": "Detune / warble only below this Y level. Starts fading in here, full 16 blocks lower. Combines with Only In Caves. 320 = no height limit.",
+  "musicphysics.configuration.jukebox": "Jukeboxes",
+  "musicphysics.configuration.jukebox.tooltip": "Music discs played by jukeboxes and the Sophisticated Backpacks jukebox upgrade.",
+  "musicphysics.configuration.affectJukeboxes": "Apply Sound Physics to Jukeboxes",
+  "musicphysics.configuration.affectJukeboxes.tooltip": "Jukebox and backpack-jukebox songs pick up Sound Physics reverb, re-evaluated every Update Interval. A disc in your own backpack is heard from your head. Note blocks are not affected.",
+  "musicphysics.configuration.applyDetune": "Detune / Tape Warble",
+  "musicphysics.configuration.applyDetune.tooltip": "Also detune / warble jukebox songs, using the Detune settings. Only In Caves uses the reverb measured at the jukebox.",
+  "musicphysics.configuration.applyCorruption": "Deep Corruption",
+  "musicphysics.configuration.applyCorruption.tooltip": "Also corrupt jukebox songs while you are deep underground or in the Deep Dark."
 }
